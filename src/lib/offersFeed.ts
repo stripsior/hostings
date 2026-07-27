@@ -20,7 +20,7 @@ export type OfferFilter = { category?: string; provider?: string[]; location?: s
 
 export const PAGE_SIZE = 24;
 
-// offers only change on scrape (hourly cron + manual admin trigger) or a review being
+// offers only change on scrape (daily cron + manual admin trigger) or a review being
 // approved/rejected, both of which call revalidateTag("offers") — so this can cache
 // aggressively without going stale in practice
 const computeScoredOffers = unstable_cache(

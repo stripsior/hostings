@@ -7,7 +7,7 @@ export default function AdminScrapePage() {
       <div className="rounded-lg border border-border bg-surface p-4 flex flex-col gap-4">
         <p className="text-sm text-muted">
           Runs every provider scraper and refreshes CPU benchmark scores. Also runs automatically
-          every hour via <code className="bg-background border border-border px-1 rounded">/api/cron/scrape</code>.
+          once a day (03:00 UTC) via <code className="bg-background border border-border px-1 rounded">/api/cron/scrape</code>.
         </p>
         <ScrapeButton />
       </div>

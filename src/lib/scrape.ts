@@ -23,7 +23,7 @@ export interface ScrapeSummary {
   error?: string;
 }
 
-// shared by the CLI script, the admin "run scrape now" button, and the hourly cron route
+// shared by the CLI script, the admin "run scrape now" button, and the daily cron route
 export async function runScrape(): Promise<ScrapeSummary[]> {
   const summary: ScrapeSummary[] = [];
 

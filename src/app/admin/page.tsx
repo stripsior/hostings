@@ -69,7 +69,7 @@ export default async function AdminDashboard() {
         className="rounded-lg border border-dashed border-border p-4 flex items-center gap-3 text-sm text-muted hover:border-accent/60 hover:text-foreground transition-colors"
       >
         <RefreshIcon size={16} />
-        offers refresh automatically every hour via cron — trigger a run manually here
+        offers refresh automatically once a day via cron — trigger a run manually here
       </Link>
     </div>
   );

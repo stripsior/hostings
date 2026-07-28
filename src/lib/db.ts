@@ -7,7 +7,8 @@ export { toEur };
 
 // ponytail: fire-and-await once at module load, every query below awaits this first so
 // nothing races the schema creation on cold start
-const ready = pool.query(`
+const ready = (async () => {
+  await pool.query(`
   CREATE TABLE IF NOT EXISTS offers (
     id SERIAL PRIMARY KEY,
     provider TEXT NOT NULL,
@@ -25,7 +26,6 @@ const ready = pool.query(`
     "bandwidthTb" DOUBLE PRECISION,
     unmetered BOOLEAN,
     "dedicatedResources" BOOLEAN,
-    location TEXT,
     "networkSpeedMbps" DOUBLE PRECISION,
     "antiDdosTier" INTEGER,
     "antiDdosNote" TEXT,
@@ -62,7 +62,23 @@ const ready = pool.query(`
 
   CREATE UNIQUE INDEX IF NOT EXISTS reviews_user_offer_uniq ON reviews("userId", "offerId") WHERE "offerId" IS NOT NULL;
   CREATE UNIQUE INDEX IF NOT EXISTS reviews_user_provider_uniq ON reviews("userId", provider) WHERE provider IS NOT NULL;
-`);
+
+  ALTER TABLE offers ADD COLUMN IF NOT EXISTS locations TEXT[];
+  `);
+
+  // a plan can be available in more than one datacenter (e.g. OVH), so the old single
+  // "location" column became an array — one-time backfill + drop, guarded so it's a no-op
+  // once the column is gone
+  const { rows: legacyCol } = await pool.query<{ exists: boolean }>(
+    `SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'offers' AND column_name = 'location') as exists`
+  );
+  if (legacyCol[0]?.exists) {
+    await pool.query(
+      `UPDATE offers SET locations = ARRAY[location] WHERE location IS NOT NULL AND locations IS NULL`
+    );
+    await pool.query(`ALTER TABLE offers DROP COLUMN location`);
+  }
+})();
 
 export type BenchmarkMetric = "multi" | "single";
 
@@ -128,7 +144,7 @@ export async function upsertOffer(offer: Offer) {
   await pool.query(
     `INSERT INTO offers
        (provider, category, name, url, "priceMonthly", currency, "priceMonthlyEur",
-        "cpuCores", "cpuModel", "ramGb", "diskGb", "diskType", "bandwidthTb", unmetered, "dedicatedResources", location,
+        "cpuCores", "cpuModel", "ramGb", "diskGb", "diskType", "bandwidthTb", unmetered, "dedicatedResources", locations,
         "networkSpeedMbps", "antiDdosTier", "antiDdosNote", "specsJson", "scrapedAt")
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)
      ON CONFLICT (provider, category, name) DO UPDATE SET
@@ -136,7 +152,7 @@ export async function upsertOffer(offer: Offer) {
        "priceMonthlyEur" = excluded."priceMonthlyEur", "cpuCores" = excluded."cpuCores", "cpuModel" = excluded."cpuModel",
        "ramGb" = excluded."ramGb", "diskGb" = excluded."diskGb", "diskType" = excluded."diskType",
        "bandwidthTb" = excluded."bandwidthTb", unmetered = excluded.unmetered,
-       "dedicatedResources" = excluded."dedicatedResources", location = excluded.location,
+       "dedicatedResources" = excluded."dedicatedResources", locations = excluded.locations,
        "networkSpeedMbps" = excluded."networkSpeedMbps", "antiDdosTier" = excluded."antiDdosTier",
        "antiDdosNote" = excluded."antiDdosNote", "specsJson" = excluded."specsJson", "scrapedAt" = excluded."scrapedAt"`,
     [
@@ -157,7 +173,7 @@ export async function upsertOffer(offer: Offer) {
       // dedicated servers always give you the whole physical machine, regardless of whether
       // the scraper explicitly said so
       offer.dedicatedResources || offer.category === "dedicated",
-      offer.location ?? null,
+      offer.locations?.length ? offer.locations : null,
       offer.networkSpeedMbps ?? null,
       ddos?.tier ?? null,
       ddos?.note ?? null,
@@ -185,7 +201,8 @@ export async function getOffers(filter?: {
   }
   if (filter?.location?.length) {
     params.push(filter.location);
-    clauses.push(`location = ANY($${params.length})`);
+    // overlap: true if this offer's locations array shares at least one value with the filter
+    clauses.push(`locations && $${params.length}::text[]`);
   }
   const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
   const { rows } = await pool.query<OfferRow>(
@@ -204,7 +221,7 @@ export async function getOfferById(id: number): Promise<OfferRow | undefined> {
 export async function getLocations(): Promise<string[]> {
   await ready;
   const { rows } = await pool.query<{ location: string }>(
-    `SELECT DISTINCT location FROM offers WHERE location IS NOT NULL ORDER BY location`
+    `SELECT DISTINCT unnest(locations) as location FROM offers WHERE locations IS NOT NULL ORDER BY 1`
   );
   return rows.map((r) => r.location);
 }

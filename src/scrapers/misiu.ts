@@ -55,7 +55,7 @@ export const misiuScraper: Scraper = {
           diskGb: diskMatch ? parseFloat(diskMatch[1]) : undefined,
           diskType: diskMatch ? diskMatch[2].toUpperCase() : undefined,
           bandwidthTb: trafficMatch ? parseFloat(trafficMatch[1]) : undefined,
-          location: page.location,
+          locations: [page.location],
           networkSpeedMbps: parseNetworkSpeedMbps(specText),
           specs: { raw: specText },
         });

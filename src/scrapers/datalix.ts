@@ -62,7 +62,7 @@ export const datalixScraper: Scraper = {
           diskGb,
           diskType: diskMatch ? diskMatch[3].toUpperCase() : undefined,
           bandwidthTb: trafficMatch ? parseFloat(trafficMatch[1]) : undefined,
-          location,
+          locations: location ? [location] : undefined,
           networkSpeedMbps,
           specs: { raw: specText },
         });

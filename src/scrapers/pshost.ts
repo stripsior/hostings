@@ -43,7 +43,7 @@ function parseVpsPacket(p: PsHostPacket): Offer {
     ramGb: ramMatch ? parseFloat(ramMatch[1]) : undefined,
     diskGb: diskMatch ? parseFloat(diskMatch[1]) : undefined,
     diskType: diskMatch ? diskMatch[2].toUpperCase() : undefined,
-    location,
+    locations: location ? [location] : undefined,
     networkSpeedMbps: parseNetworkSpeedMbps(specText),
     specs: { raw: specText },
   };
@@ -110,7 +110,7 @@ async function scrapeDedicated(): Promise<Offer[]> {
       ramGb: ramMatch ? parseFloat(ramMatch[1]) : undefined,
       diskGb,
       diskType,
-      location: "Poland", // pshost only has one (Polish) datacenter across their whole lineup
+      locations: ["Poland"], // pshost only has one (Polish) datacenter across their whole lineup
       networkSpeedMbps: parseNetworkSpeedMbps(specs["Łącze"] ?? ""),
       specs: { raw: Object.entries(specs).map(([k, v]) => `${k}: ${v}`).join(" | ") },
     });

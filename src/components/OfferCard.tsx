@@ -130,7 +130,7 @@ export function OfferCard({
       )}
 
       <div className="mt-auto flex items-center justify-between text-xs pt-3 border-t border-border">
-        <CountryFlag country={offer.location} />
+        <CountryFlag countries={offer.locations} />
         <div className="flex items-center gap-3">
           {avgRating != null && (
             <Tooltip text={`Average of ${reviewCount} verified user review${reviewCount === 1 ? "" : "s"}`}>

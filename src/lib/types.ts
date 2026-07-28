@@ -6,7 +6,10 @@ export type Provider =
   | "skillhost"
   | "mathost"
   | "ovh"
-  | "misiu";
+  | "misiu"
+  | "vultr"
+  | "hostinger"
+  | "seohost";
 
 // ponytail: one flat row covers every category; category-specific extras go in specs (JSON)
 export interface Offer {
@@ -18,7 +21,7 @@ export interface Offer {
   currency: string; // "EUR" | "PLN" | ...
   cpuCores?: number;
   cpuModel?: string; // e.g. "AMD EPYC 7443P", "Intel Xeon E5-2697 v2" — cores alone aren't comparable across generations
-  location?: string; // datacenter country, e.g. "Germany" — for later filtering by region
+  locations?: string[]; // datacenter countries, e.g. ["Germany"] or ["France", "Poland", "Singapore"] — a plan can be orderable in more than one region (e.g. OVH)
   ramGb?: number;
   diskGb?: number;
   diskType?: string; // "SSD" | "NVMe" | "HDD"

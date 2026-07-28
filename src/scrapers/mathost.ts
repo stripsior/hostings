@@ -8,7 +8,7 @@ const PAGES: { url: string; category: Offer["category"] }[] = [
 
 // mathost is single-datacenter, confirmed via their own marketing copy
 // ("Tani serwer VPS w Warszawie" — "Cheap VPS server in Warsaw")
-const LOCATION = "Poland";
+const LOCATIONS = ["Poland"];
 // both VPS lines advertise the same flat uplink/disk type on every plan card — neither is in
 // the page's embedded JSON (see extractInitialData below), just a fixed constant rendered
 // next to every tier, so no per-plan parsing needed for these two
@@ -73,7 +73,7 @@ export const mathostScraper: Scraper = {
           ramGb,
           diskGb,
           diskType: DISK_TYPE,
-          location: LOCATION,
+          locations: LOCATIONS,
           networkSpeedMbps: NETWORK_SPEED_MBPS,
           specs: { raw: `${plan.cpuLimit} vCPU (${initialData.cpuModel}) | ${ramGb} GB RAM | ${diskGb} GB ${DISK_TYPE}` },
         });

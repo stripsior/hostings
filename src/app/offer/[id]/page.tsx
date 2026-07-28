@@ -260,7 +260,7 @@ export default async function OfferPage({
             <StatTile
               icon={<MapPinIcon size={11} />}
               label="location"
-              value={offer.location ? <CountryFlag country={offer.location} /> : "n/a"}
+              value={offer.locations?.length ? <CountryFlag countries={offer.locations} /> : "n/a"}
             />
           </SectionCard>
 

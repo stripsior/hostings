@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Funnel_Display } from "next/font/google";
 import { Suspense } from "react";
 import { BottomBar } from "@/components/BottomBar";
 import { AutoCloseDetails } from "@/components/AutoCloseDetails";
+import { CurrencyRestore } from "@/components/CurrencyRestore";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -55,6 +56,9 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col font-sans pb-24">
         <AutoCloseDetails />
+        <Suspense fallback={null}>
+          <CurrencyRestore />
+        </Suspense>
         {children}
         <Suspense fallback={null}>
           <BottomBar />

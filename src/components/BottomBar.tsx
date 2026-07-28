@@ -4,7 +4,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { HomeIcon, UserIcon } from "./Icons";
 import { FlagIcon } from "./FlagIcon";
-import { SUPPORTED_DISPLAY_CURRENCIES, type DisplayCurrency } from "@/lib/currency";
+import { SUPPORTED_DISPLAY_CURRENCIES, CURRENCY_STORAGE_KEY, type DisplayCurrency } from "@/lib/currency";
 import { useSession } from "@/lib/auth-client";
 
 // ponytail: "eu" is a git symlink in the circle-flags repo — jsDelivr serves the raw
@@ -43,6 +43,7 @@ export function BottomBar() {
               <a
                 key={c}
                 href={hrefWith(pathname, searchParams, "currency", c, "EUR")}
+                onClick={() => localStorage.setItem(CURRENCY_STORAGE_KEY, c)}
                 className={`flex items-center gap-2 px-3 py-2 text-sm hover:bg-white/5 ${c === currency ? "text-accent" : "text-foreground"}`}
               >
                 <FlagIcon code={CURRENCY_FLAG[c]} />

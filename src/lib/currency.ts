@@ -10,6 +10,9 @@ export const EUR_RATES: Record<string, number> = {
 export const SUPPORTED_DISPLAY_CURRENCIES = ["EUR", "USD", "PLN"] as const;
 export type DisplayCurrency = (typeof SUPPORTED_DISPLAY_CURRENCIES)[number];
 
+// shared between BottomBar (writes on selection) and CurrencyRestore (reads on mount)
+export const CURRENCY_STORAGE_KEY = "currency";
+
 export const CURRENCY_SYMBOLS: Record<DisplayCurrency, string> = {
   EUR: "€",
   USD: "$",

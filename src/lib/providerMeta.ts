@@ -7,6 +7,9 @@ export const PROVIDER_META: Record<Provider, { domain: string; displayName: stri
   mathost: { domain: "mathost.eu", displayName: "mathost" },
   ovh: { domain: "ovh.com", displayName: "ovh" },
   misiu: { domain: "b.misiu.space", displayName: "misiu" },
+  vultr: { domain: "vultr.com", displayName: "vultr" },
+  hostinger: { domain: "hostinger.com", displayName: "hostinger" },
+  seohost: { domain: "seohost.pl", displayName: "seohost" },
 };
 
 export function faviconUrl(provider: Provider): string {

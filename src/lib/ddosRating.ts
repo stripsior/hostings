@@ -62,4 +62,16 @@ export const DDOS_RATINGS: Record<Provider, { tier: number; note: string }> = {
     tier: 1,
     note: "No DDoS protection mentioned on the pricing page at all — capacity, configurability, and stability all unknown.",
   },
+  vultr: {
+    tier: 2,
+    note: "Capacity: their own region API lists \"ddos_protection\" as an optional, region-dependent add-on rather than something bundled into base pricing — no figure published. Configurability/stability: not evaluated.",
+  },
+  hostinger: {
+    tier: 3,
+    note: "Capacity: DDoS protection is marketed as included on VPS plans, no capacity figure published. Configurability/stability: not evaluated.",
+  },
+  seohost: {
+    tier: 1,
+    note: "No DDoS protection mentioned on the VPS pricing page itself — capacity, configurability, and stability all unknown.",
+  },
 };

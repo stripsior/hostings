@@ -6,6 +6,9 @@ import { mathostScraper } from "@/scrapers/mathost";
 import { ovhScraper } from "@/scrapers/ovh";
 import { pshostScraper } from "@/scrapers/pshost";
 import { misiuScraper } from "@/scrapers/misiu";
+import { vultrScraper } from "@/scrapers/vultr";
+import { hostingerScraper } from "@/scrapers/hostinger";
+import { seohostScraper } from "@/scrapers/seohost";
 import type { Scraper } from "@/scrapers/types";
 
 const scrapers: Scraper[] = [
@@ -15,6 +18,9 @@ const scrapers: Scraper[] = [
   ovhScraper,
   pshostScraper,
   misiuScraper,
+  vultrScraper,
+  hostingerScraper,
+  seohostScraper,
 ];
 
 export interface ScrapeSummary {

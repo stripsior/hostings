@@ -64,12 +64,16 @@ export function InfiniteOfferGrid({
           <OfferCard
             key={o.id}
             offer={o}
-            score={o.score}
+            score={sort === "specValue" ? o.specScore : o.score}
             multi={o.multi}
             single={o.single}
             avgRating={o.avgRating}
             reviewCount={o.reviewCount}
-            bestValueRank={sort === "value" && i < 3 && o.score ? i + 1 : undefined}
+            bestValueRank={
+              (sort === "value" || sort === "specValue") && i < 3 && (sort === "specValue" ? o.specScore : o.score)
+                ? i + 1
+                : undefined
+            }
             currency={currency}
           />
         ))}

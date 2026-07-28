@@ -5,7 +5,7 @@ import { parseNetworkSpeedMbps } from "./types";
 
 // all of skillhost's VPS/VDS/dedicated offerings run out of one datacenter (confirmed via
 // "Wrocław, Polska" appearing on both the product and dedicated-server pages)
-const LOCATION = "Poland";
+const LOCATIONS = ["Poland"];
 
 // each page's plan grid runs on one uniform CPU, but that model isn't listed per-card — the
 // VPS page's own teaser copy claims "Intel Xeon Gold 6152", but the actual deployed hardware
@@ -77,7 +77,7 @@ function scrapeProductPage(
       diskGb,
       diskType,
       dedicatedResources,
-      location: LOCATION,
+      locations: LOCATIONS,
       specs: { raw: specParts.join(" | ") },
     });
   });
@@ -95,7 +95,12 @@ function scrapeDedicatedPage(
     const price = card.find(".list_item__param.price [data-currency-value]").first().attr("data-currency-value");
     if (!name || !price) return;
 
-    const cpuText = card.find('.param_name:contains("CPU")').next(".param_data").text();
+    // the CPU field is "<model><br><N> rdzeni...<br>..." — cheerio's .text() drops the <br>s
+    // with no separator, so "Ryzen 7 7700" + "8 rdzeni" ran together into "77008 rdzeni" and
+    // parseInt grabbed the wrong (concatenated) number. Swap <br> for a space first.
+    const cpuField = card.find('.param_name:contains("CPU")').next(".param_data");
+    cpuField.find("br").replaceWith(" ");
+    const cpuText = cpuField.text();
     const cpuCores = parseFloat(cpuText.match(/(\d+)\s*rdze/i)?.[1] ?? "") || undefined;
     const ramText = card.find(".param_ram").first().text().trim();
     const ramGb = parseFloat(ramText.match(/\d+/)?.[0] ?? "") || undefined;
@@ -112,7 +117,7 @@ function scrapeDedicatedPage(
       cpuModel: name, // dedicated plans here are named after the CPU itself
       cpuCores,
       ramGb,
-      location: LOCATION,
+      locations: LOCATIONS,
       networkSpeedMbps,
       specs: { raw: cpuText.replace(/\s+/g, " ").trim() },
     });

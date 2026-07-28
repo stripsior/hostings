@@ -10,7 +10,8 @@ export async function GET(req: Request) {
   const provider = searchParams.get("provider")?.split(",").filter(Boolean);
   const location = searchParams.get("location")?.split(",").filter(Boolean);
   const sortParam = searchParams.get("sort");
-  const sort: SortKey = sortParam === "value" || sortParam === "rating" ? sortParam : "price";
+  const sort: SortKey =
+    sortParam === "value" || sortParam === "specValue" || sortParam === "rating" ? sortParam : "price";
   const workload: BenchmarkMetric = searchParams.get("workload") === "single" ? "single" : "multi";
   const cpuBrandParam = searchParams.get("cpuBrand");
   const cpuBrand = cpuBrandParam === "intel" || cpuBrandParam === "amd" ? (cpuBrandParam as CpuBrand) : undefined;

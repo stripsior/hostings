@@ -7,6 +7,9 @@ import type { OfferRow } from "./types";
 
 export interface ScoredOffer extends OfferRow {
   score: number | null;
+  // same formula, but CPU is scored on raw core count only — no benchmark data involved.
+  // for users who don't trust/want the benchmark weighting to drive the ranking at all.
+  specScore: number | null;
   multi?: number | null;
   single?: number | null;
   avgRating?: number | null;
@@ -15,7 +18,7 @@ export interface ScoredOffer extends OfferRow {
   sortRating: number;
 }
 
-export type SortKey = "price" | "value" | "rating";
+export type SortKey = "price" | "value" | "specValue" | "rating";
 export type OfferFilter = { category?: string; provider?: string[]; location?: string[] };
 
 export const PAGE_SIZE = 24;
@@ -42,6 +45,7 @@ const computeScoredOffers = unstable_cache(
       return {
         ...o,
         score: valueScore(o, workload, benchmarkForScore),
+        specScore: valueScore(o, workload, undefined),
         multi: b?.multi,
         single: b?.single,
         avgRating: rating?.avg,
@@ -82,6 +86,7 @@ export async function getOfferFeed(
   const sorted = [...filtered];
   sorted.sort((a, b) => {
     if (sort === "value") return (b.score ?? -1) - (a.score ?? -1);
+    if (sort === "specValue") return (b.specScore ?? -1) - (a.specScore ?? -1);
     if (sort === "rating") return b.sortRating - a.sortRating;
     return (a.priceMonthlyEur ?? Infinity) - (b.priceMonthlyEur ?? Infinity);
   });

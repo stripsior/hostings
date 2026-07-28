@@ -41,10 +41,16 @@ export function valueScore(
     ? (benchmark / (metric === "single" ? 50 : 1000)) * coreShare
     : (o.cpuCores ?? 0) * 1;
 
-  // network speed: cap so a 10Gbit dedicated-server uplink doesn't swamp everything else
-  const networkWeight = Math.min(o.networkSpeedMbps ?? 0, 10000) / 100;
+  // network speed: cap, and squash hard — a flat 2Gbit uplink is nearly every VPS tier a
+  // provider sells, so left uncapped-but-linear it was contributing more raw weight than RAM
+  // on cheap plans (a tiebreaker term dominating the actual spec it's supposed to tie-break)
+  const networkWeight = Math.min(o.networkSpeedMbps ?? 0, 10000) / 1000;
 
-  let weight = (o.ramGb ?? 0) * 1 + (o.diskGb ?? 0) * 0.05 + cpuWeight + networkWeight;
+  // RAM/disk: sqrt, not linear — going from 2GB to 384GB RAM isn't 192x the real-world value,
+  // and a linear sum let raw capacity on huge dedicated boxes swamp price the same way network
+  // did on tiny ones. sqrt keeps "more is better" without one offer's single spec axis
+  // outweighing everything else (cpu/traffic/ddos) combined.
+  let weight = Math.sqrt(o.ramGb ?? 0) * 3 + Math.sqrt(o.diskGb ?? 0) * 0.7 + cpuWeight + networkWeight;
 
   // the rest are multipliers on the whole score, not flat point deltas — an additive bonus/
   // penalty gets drowned out on very cheap plans (score = weight/price, and price can be a

@@ -54,7 +54,14 @@ export default async function Home({
   const locationParam = params.location ?? "";
   const selectedProviders = providerParam.split(",").filter(Boolean) as Provider[];
   const selectedLocations = locationParam.split(",").filter(Boolean);
-  const sort: SortKey = params.sort === "value" ? "value" : params.sort === "rating" ? "rating" : "price";
+  const sort: SortKey =
+    params.sort === "value"
+      ? "value"
+      : params.sort === "specValue"
+        ? "specValue"
+        : params.sort === "rating"
+          ? "rating"
+          : "price";
   const workload: BenchmarkMetric = params.workload === "single" ? "single" : "multi";
   const cpuBrand = (CPU_BRANDS as string[]).includes(params.cpuBrand ?? "") ? (params.cpuBrand as CpuBrand) : undefined;
   const currency: DisplayCurrency = SUPPORTED_DISPLAY_CURRENCIES.includes(params.currency as DisplayCurrency)
@@ -96,6 +103,19 @@ export default async function Home({
     label: l,
     icon: flagFor(l) ? <span>{flagFor(l)}</span> : undefined,
   }));
+  const sortMeta: Record<SortKey, { label: string; icon: React.ReactNode }> = {
+    price: { label: "price", icon: <TagIcon /> },
+    value: { label: "value score", icon: <TrendingUpIcon /> },
+    specValue: { label: "value (no benchmark)", icon: <TrendingUpIcon /> },
+    rating: { label: "rating", icon: <StarIcon /> },
+  };
+  const sortOptions = (Object.keys(sortMeta) as SortKey[]).map((key) => ({
+    href: linkFor({ sort: key }),
+    label: sortMeta[key].label,
+    icon: sortMeta[key].icon,
+    active: sort === key,
+  }));
+
   const cpuBrandOptions = [
     { href: linkFor({ cpuBrand: undefined }), label: "Any CPU brand", active: !cpuBrand },
     ...CPU_BRANDS.map((b) => ({
@@ -124,8 +144,8 @@ export default async function Home({
         </div>
       </section>
 
-      <section className="rounded-xl border border-border bg-surface p-4 mb-8 flex flex-col gap-4">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+      <section className="rounded-xl border border-border bg-surface mb-8">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 bg-background/40 border-b border-border rounded-t-xl">
           <FilterGroup label="category">
             <Segmented
               active={category ?? "all"}
@@ -136,17 +156,18 @@ export default async function Home({
             />
           </FilterGroup>
 
-          <div className="flex flex-wrap items-start gap-4">
-            <FilterGroup label="sort by">
-              <Segmented
-                active={sort}
-                options={[
-                  { key: "price", href: linkFor({ sort: "price" }), label: "price", icon: <TagIcon /> },
-                  { key: "value", href: linkFor({ sort: "value" }), label: "value score", icon: <TrendingUpIcon /> },
-                  { key: "rating", href: linkFor({ sort: "rating" }), label: "rating", icon: <StarIcon /> },
-                ]}
-              />
-            </FilterGroup>
+          <div className="hidden sm:block h-8 w-px bg-border" />
+
+          <FilterGroup label="sort by">
+            <Dropdown
+              name="filters"
+              icon={sortMeta[sort].icon}
+              currentLabel={sortMeta[sort].label}
+              options={sortOptions}
+            />
+          </FilterGroup>
+
+          {sort === "value" && (
             <FilterGroup label="cpu workload">
               <Segmented
                 active={workload}
@@ -168,45 +189,41 @@ export default async function Home({
                 ]}
               />
             </FilterGroup>
-          </div>
+          )}
         </div>
 
-        <div className="h-px bg-border" />
-
-        <FilterGroup label="filter by">
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 px-4 py-3">
+          <MultiSelectDropdown
+            name="provider"
+            icon={<ServerIcon />}
+            allLabel="All providers"
+            singularLabel="provider"
+            pluralLabel="providers"
+            searchPlaceholder="search providers…"
+            options={providerOptions}
+          />
+          {locations.length > 0 && (
             <MultiSelectDropdown
-              name="provider"
-              icon={<ServerIcon />}
-              allLabel="All providers"
-              singularLabel="provider"
-              pluralLabel="providers"
-              searchPlaceholder="search providers…"
-              options={providerOptions}
+              name="location"
+              icon={<MapPinIcon />}
+              allLabel="All locations"
+              singularLabel="location"
+              pluralLabel="locations"
+              searchPlaceholder="search locations…"
+              options={locationOptions}
             />
-            {locations.length > 0 && (
-              <MultiSelectDropdown
-                name="location"
-                icon={<MapPinIcon />}
-                allLabel="All locations"
-                singularLabel="location"
-                pluralLabel="locations"
-                searchPlaceholder="search locations…"
-                options={locationOptions}
-              />
-            )}
-            <Dropdown
-              name="filters"
-              icon={<CpuIcon />}
-              currentLabel={cpuBrand ? (cpuBrand === "intel" ? "Intel" : "AMD") : "Any CPU brand"}
-              currentIcon={cpuBrand ? <CpuLogo brand={cpuBrand} size={13} /> : undefined}
-              options={cpuBrandOptions}
-            />
-          </div>
-        </FilterGroup>
+          )}
+          <Dropdown
+            name="filters"
+            icon={<CpuIcon />}
+            currentLabel={cpuBrand ? (cpuBrand === "intel" ? "Intel" : "AMD") : "Any CPU brand"}
+            currentIcon={cpuBrand ? <CpuLogo brand={cpuBrand} size={13} /> : undefined}
+            options={cpuBrandOptions}
+          />
+        </div>
 
         {(selectedProviders.length > 0 || selectedLocations.length > 0) && (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 px-4 pb-3">
             {selectedProviders.map((p) => (
               <a
                 key={`p-${p}`}
@@ -245,6 +262,19 @@ export default async function Home({
             then divides all of that by the monthly price. Offers with an unpublished CPU model
             are scored against the dataset&apos;s median CPU with a penalty for the uncertainty,
             rather than assumed to be either great or terrible.
+          </div>
+        </div>
+      )}
+
+      {sort === "specValue" && (
+        <div className="rounded-lg border border-accent/30 bg-accent/5 p-4 mb-6 flex gap-3 text-sm">
+          <InfoIcon size={16} className="text-accent shrink-0 mt-0.5" />
+          <div>
+            <span className="text-foreground font-medium">sorted by value (no benchmark)</span> —
+            the same value score, but the CPU term is raw core count only, with no PassMark/
+            Geekbench benchmark data pulled in. Use this if you don&apos;t trust the benchmark
+            weighting, or want a ranking that doesn&apos;t change if a benchmark figure turns out
+            to be wrong.
           </div>
         </div>
       )}
